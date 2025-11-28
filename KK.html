@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chat</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/malihu-custom-scrollbar-plugin/3.1.5/jquery.mCustomScrollbar.min.css">
+<style>
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: linear-gradient(135deg, #044f48, #2a7561);
+  background-size: cover;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  line-height: 1.3;
+  overflow: hidden;
+}
+
+.bg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  background: url('https://images.unsplash.com/photo-1451186859696-371d9477be93?crop=entropy&fit=crop&fm=jpg&h=975&w=1925')
+    no-repeat center;
+  filter: blur(80px);
+  transform: scale(1.2);
+}
+
+/* CENTER MIXIN → PURE CSS */
+.chat {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  width: 300px;
+  height: 80vh;
+  max-height: 500px;
+  z-index: 2;
+  overflow: hidden;
+  box-shadow: 0 5px 30px rgba(0, 0, 0, .2);
+  background: rgba(0, 0, 0, .5);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-title {
+  flex: 0 1 45px;
+  position: relative;
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
+  text-transform: uppercase;
+  padding: 10px 10px 10px 50px;
+}
+
+.chat-title h1,
+.chat-title h2 {
+  margin: 0;
+  font-size: 10px;
+}
+
+.chat-title h2 {
+  font-size: 8px;
+  color: rgba(255, 255, 255, .5);
+}
+
+.chat-title .avatar {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  border-radius: 30px;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border: 2px solid rgba(255,255,255,0.24);
+}
+
+.chat-title .avatar img {
+  width: 100%;
+}
+
+.messages {
+  flex: 1 1 auto;
+  overflow: hidden;
+  position: relative;
+}
+
+.messages .messages-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 101%;
+  width: 100%;
+}
+
+.message {
+  clear: both;
+  float: left;
+  padding: 6px 10px 7px;
+  border-radius: 10px 10px 10px 0;
+  background: rgba(0, 0, 0, .3);
+  margin: 8px 0;
+  margin-left: 35px;
+  position: relative;
+  color: rgba(255,255,255,0.7);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.message .avatar {
+  position: absolute;
+  bottom: -15px;
+  left: -35px;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 30px;
+  border: 2px solid rgba(255,255,255,0.24);
+}
+
+.message .avatar img {
+  width: 100%;
+}
+
+.message .timestamp {
+  position: absolute;
+  bottom: -15px;
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+}
+
+.message::before {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  border-top: 6px solid rgba(0, 0, 0, .3);
+  border-right: 7px solid transparent;
+  left: 0;
+}
+
+.message.message-personal {
+  float: right;
+  color: #fff;
+  text-align: right;
+  background: linear-gradient(120deg, #248A52, #257287);
+  border-radius: 10px 10px 0 10px;
+}
+
+.message.message-personal::before {
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-left: 5px solid transparent;
+  border-top: 4px solid #257287;
+  bottom: -4px;
+}
+
+.message-box {
+  flex: 0 1 40px;
+  background: rgba(0,0,0,0.3);
+  padding: 10px;
+  position: relative;
+}
+
+.message-input {
+  background: none;
+  border: none;
+  resize: none;
+  outline: none;
+  color: rgba(255,255,255,.7);
+  width: 80%;
+}
+
+.message-submit {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  color: #fff;
+  background: #248A52;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.message-submit:hover {
+  background: #1D7745;
+}
+
+.message.loading span {
+  font-size: 0;
+  width: 20px;
+  height: 10px;
+  display: block;
+}
+
+@keyframes bounce {
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+
+.message.new {
+  animation: bounce .4s linear;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="chat">
+  <div class="chat-title">
+    <h1>YUIDACHERRY</h1>
+    <h2>@yuidacherry</h2>
+    <figure class="avatar">
+      <img src="https://bit.ly/2iAb20v">
+    </figure>
+  </div>
+
+  <div class="messages">
+    <div class="messages-content"></div>
+  </div>
+
+  <div class="message-box">
+    <textarea class="message-input" placeholder="Type message here..."></textarea>
+    <button class="message-submit">Send</button>
+  </div>
+</div>
+
+<div class="bg"></div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/malihu-custom-scrollbar-plugin/3.1.5/jquery.mCustomScrollbar.concat.min.js"></script>
+
+<script>
+
+var $messages = $('.messages-content'),
+    d, m, i = 0;
+
+$(window).on("load", function() {
+  $messages.mCustomScrollbar();
+  setTimeout(function() { fakeMessage(); }, 100);
+});
+
+function updateScrollbar() {
+  $messages.mCustomScrollbar("update").mCustomScrollbar('scrollTo', 'bottom');
+}
+
+function setDate() {
+  d = new Date();
+  if (m != d.getMinutes()) {
+    m = d.getMinutes();
+    $('<div class="timestamp">' + d.getHours() + ':' + m + '</div>')
+      .appendTo($('.message:last'));
+  }
+}
+
+function insertMessage() {
+  msg = $('.message-input').val();
+  if ($.trim(msg) == '') return false;
+
+  $('<div class="message message-personal">' + msg + '</div>')
+    .appendTo($('.mCSB_container')).addClass('new');
+
+  setDate();
+  $('.message-input').val('');
+  updateScrollbar();
+
+  setTimeout(function() { fakeMessage(); }, 1000 + Math.random()*2000);
+}
+
+$('.message-submit').click(insertMessage);
+
+$(window).on('keydown', function(e) {
+  if (e.which == 13) { insertMessage(); return false; }
+});
+
+var Fake = [
+  '<img src="https://media.tumblr.com/78a9d3eae59a2a3ed8531b482bdc5a4f/tumblr_inline_mgzkontwjP1rxsw83.gif"><br><b><center>Happy Birthday, My Love</b><br>Төрсөн өдрийн мэнд хайр аа ',
+  'Чамдаа зөндөө их хайртай шүү ',
+  'Намайг сонгож, намайг хайрлаж халамжилдagt баярлалаа ',
+  'Бид хоёр үргэлж ингэж аз жаргалтай байна гэж найдаж байна ',
+  'ХАЙРТАЙ ',
+  'ХАЙРТАЙ ',
+  '<3'
+];
+
+function fakeMessage() {
+  if ($('.message-input').val() != '') return false;
+
+  $('<div class="message loading new"><figure class="avatar"><img src="https://bit.ly/2iAb20v"></figure><span></span></div>')
+    .appendTo($('.mCSB_container'));
+
+  updateScrollbar();
+
+  setTimeout(function() {
+    $('.message.loading').remove();
+
+    $('<div class="message new"><figure class="avatar"><img src="https://bit.ly/2iAb20v"></figure>' +
+      Fake[i] +
+      '</div>').appendTo($('.mCSB_container'));
+
+    setDate();
+    updateScrollbar();
+    i++;
+  }, 1000 + Math.random()*2000);
+}
+
+</script>
+</body>
+</html>
